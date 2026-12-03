@@ -11,7 +11,8 @@
  &lt;p&gt;
  Rationale: When catching an exception and throwing a new exception, it is
  recommended to include contextual information in the new exception constructor
- (such as method parameters, local variables declared outside the catch block, or fields).
+ (such as method parameters, local variables declared outside the catch block, or fields
+ other than static final fields).
  Failing to include context makes troubleshooting and debugging production issues
  significantly harder.
  &lt;/p&gt;</description>

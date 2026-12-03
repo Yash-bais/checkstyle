@@ -183,6 +183,18 @@ public class ExceptionThrowShouldUseContextCheckTest extends AbstractModuleTestS
     }
 
     @Test
+    public void testConstantField() throws Exception {
+        final String[] expected = {
+            "20:13: " + getCheckMessage(MSG_KEY),
+            "31:13: " + getCheckMessage(MSG_KEY),
+        };
+
+        verifyWithInlineConfigParser(
+                getPath("InputExceptionThrowShouldUseContextConstantField.java"),
+                expected);
+    }
+
+    @Test
     public void testCompactSourceFieldLambda() throws Exception {
         final String[] expected = {
             "17:9: " + getCheckMessage(MSG_KEY),

@@ -37,7 +37,8 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  * <p>
  * Rationale: When catching an exception and throwing a new exception, it is
  * recommended to include contextual information in the new exception constructor
- * (such as method parameters, local variables declared outside the catch block, or fields).
+ * (such as method parameters, local variables declared outside the catch block, or fields
+ * other than static final fields).
  * Failing to include context makes troubleshooting and debugging production issues
  * significantly harder.
  * </p>
@@ -424,8 +425,8 @@ public class ExceptionThrowShouldUseContextCheck extends AbstractCheck {
     }
 
     /**
-     * Collects field names from an enclosing type's object block, filtering out instance
-     * fields when within a static scope.
+     * Collects field names from an enclosing type's object block, excluding static final
+     * fields as well as instance fields within a static scope.
      *
      * @param classDef enclosing type AST node
      * @param contextVars set to add field names to
@@ -447,7 +448,9 @@ public class ExceptionThrowShouldUseContextCheck extends AbstractCheck {
                 final DetailAST modifiers = child.findFirstToken(TokenTypes.MODIFIERS);
                 final boolean isStaticField =
                         modifiers.findFirstToken(TokenTypes.LITERAL_STATIC) != null;
-                if (!isStaticMethod || isStaticField) {
+                final boolean isConstantField = isStaticField
+                        && modifiers.findFirstToken(TokenTypes.FINAL) != null;
+                if (!isConstantField && (!isStaticMethod || isStaticField)) {
                     final DetailAST ident = child.findFirstToken(TokenTypes.IDENT);
                     contextVars.add(ident.getText());
                 }
