@@ -301,6 +301,29 @@ public class EqualsAvoidNullCheckTest extends AbstractModuleTestSupport {
     }
 
     @Test
+    public void testEqualsAvoidNullPatternScope() throws Exception {
+        final String[] expected = {
+            "16:40: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "25:36: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "30:40: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "32:36: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "39:36: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "51:40: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "58:40: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "70:28: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "76:40: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "87:36: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "113:36: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "134:40: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "136:57: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "144:32: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+            "162:32: " + getCheckMessage(MSG_EQUALS_AVOID_NULL),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputEqualsAvoidNullPatternScope.java"), expected);
+    }
+
+    @Test
     public void testMisc() throws Exception {
 
         final String[] expected = {

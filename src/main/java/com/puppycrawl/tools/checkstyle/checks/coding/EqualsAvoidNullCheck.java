@@ -19,9 +19,11 @@
 
 package com.puppycrawl.tools.checkstyle.checks.coding;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -140,8 +142,9 @@ public class EqualsAvoidNullCheck extends AbstractCheck {
         switch (ast.getType()) {
             case TokenTypes.VARIABLE_DEF,
                  TokenTypes.PARAMETER_DEF,
-                 TokenTypes.PATTERN_VARIABLE_DEF,
                  TokenTypes.RECORD_COMPONENT_DEF -> currentFrame.addField(ast);
+
+            case TokenTypes.PATTERN_VARIABLE_DEF -> currentFrame.addPatternVariable(ast);
 
             case TokenTypes.METHOD_CALL -> processMethodCall(ast);
 
@@ -177,8 +180,8 @@ public class EqualsAvoidNullCheck extends AbstractCheck {
             case TokenTypes.VARIABLE_DEF,
                  TokenTypes.PARAMETER_DEF,
                  TokenTypes.RECORD_COMPONENT_DEF,
-                 TokenTypes.METHOD_CALL,
-                 TokenTypes.PATTERN_VARIABLE_DEF -> {
+                 TokenTypes.PATTERN_VARIABLE_DEF,
+                 TokenTypes.METHOD_CALL -> {
                 // intentionally do nothing
             }
 
@@ -402,8 +405,15 @@ public class EqualsAvoidNullCheck extends AbstractCheck {
     private boolean isStringFieldOrVariable(DetailAST objCalledOn) {
         boolean result = false;
         final String name = objCalledOn.getText();
+        final DetailAST patternVariable =
+                EqualsAvoidNullCheckPatternScope.findPatternVariable(objCalledOn);
         FieldFrame frame = currentFrame;
         while (frame != null) {
+            if (patternVariable != null
+                    && frame.containsPatternVariable(name, patternVariable)) {
+                result = STRING.equals(getFieldType(patternVariable));
+                break;
+            }
             final DetailAST field = frame.findField(name);
             if (field != null
                     && (frame.isClassOrEnumOrRecordDef()
@@ -509,6 +519,9 @@ public class EqualsAvoidNullCheck extends AbstractCheck {
         /** Map of field name to field DetailAst. */
         private final Map<String, DetailAST> fieldNameToAst = new HashMap<>();
 
+        /** Map of pattern variable name to pattern variable DetailAsts. */
+        private final Map<String, List<DetailAST>> patternVariableNameToAsts = new HashMap<>();
+
         /** Set of equals calls. */
         private final Set<DetailAST> methodCalls = new HashSet<>();
 
@@ -584,6 +597,20 @@ public class EqualsAvoidNullCheck extends AbstractCheck {
         }
 
         /**
+         * Add pattern variable to this FieldFrame.
+         *
+         * @param patternVariable the ast of the pattern variable.
+         */
+        /* package */ void addPatternVariable(DetailAST patternVariable) {
+            if (patternVariable.findFirstToken(TokenTypes.IDENT) != null) {
+                final String name = getFieldName(patternVariable);
+                patternVariableNameToAsts
+                        .computeIfAbsent(name, key -> new ArrayList<>())
+                        .add(patternVariable);
+            }
+        }
+
+        /**
          * Sets isClassOrEnumOrRecordDef.
          *
          * @param value value to set.
@@ -618,6 +645,18 @@ public class EqualsAvoidNullCheck extends AbstractCheck {
          */
         /* package */ DetailAST findField(String name) {
             return fieldNameToAst.get(name);
+        }
+
+        /**
+         * Determines whether this FieldFrame contains the given pattern variable.
+         *
+         * @param name name of the pattern variable.
+         * @param patternVariable pattern variable declaration to look for.
+         * @return true if this FieldFrame contains the pattern variable.
+         */
+        /* package */ boolean containsPatternVariable(String name, DetailAST patternVariable) {
+            final List<DetailAST> patternVariables = patternVariableNameToAsts.get(name);
+            return patternVariables != null && patternVariables.contains(patternVariable);
         }
 
         /**
